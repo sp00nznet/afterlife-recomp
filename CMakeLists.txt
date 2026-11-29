@@ -22,6 +22,7 @@ endif()
 
 set(PCRECOMP "${CMAKE_SOURCE_DIR}/../pcrecomp" CACHE PATH "pcrecomp checkout")
 include(${PCRECOMP}/cmake/pcrecomp_gen.cmake)
+include(${PCRECOMP}/cmake/pcrecomp_present.cmake)
 
 add_executable(afterlife
   src/runtime/host.c
@@ -32,6 +33,8 @@ add_executable(afterlife
 )
 # The generated C at /Od (-DPCRECOMP_GEN_OPT=ON for /O2).
 pcrecomp_gen_sources(afterlife)
+# The window: the shared presenter (Direct3D 11, the F10 menu, the ini).
+pcrecomp_present(afterlife)
 target_include_directories(afterlife PRIVATE
   src/runtime src/recomp/gen ${PCRECOMP}/runtime/native32 ${PCRECOMP}/runtime/recomp32)
 target_compile_definitions(afterlife PRIVATE RECOMP_RETADDR=0u _CRT_SECURE_NO_WARNINGS
