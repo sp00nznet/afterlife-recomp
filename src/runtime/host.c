@@ -144,6 +144,8 @@ static LRESULT CALLBACK game_side(HWND h, UINT m, WPARAM wp, LPARAM lp) {
     if (m >= WM_MOUSEFIRST && m <= WM_MOUSELAST && m != WM_MOUSEWHEEL)
         InterlockedExchange(&g_cur_x, (short)LOWORD(lp)), InterlockedExchange(&g_cur_y, (short)HIWORD(lp));
     if (m == WM_SIZE) lp = MAKELPARAM(g_w, g_h);
+    /* The game adds SWP_NOSIZE to every move of its window: it may not be resized. */
+    if (m == WM_WINDOWPOSCHANGING) return DefWindowProcA(h, m, wp, lp);
     return CallWindowProcA(g_game_proc, h, m, wp, lp);
 }
 
@@ -169,7 +171,19 @@ static void screen_present(void) {
     present_frame f = { g_screen_px, g_w, g_h, 8, g_pitch, g_pal, 0, 0 };
     int first = !g_game_proc;
     present_show(g_wnd, &f);
-    if (first) g_game_proc = (WNDPROC)present_swap_game_proc((void*)game_side);
+    if (first) {
+        g_game_proc = (WNDPROC)present_swap_game_proc((void*)game_side);
+        /* The presenter's first placing was refused by the game (game_side):
+         * again, now that it can't be. Its last place, else 85% of the work
+         * area's height at the picture's shape. */
+        int x, y, w, h;
+        RECT wa;
+        if (present_saved_place(&x, &y, &w, &h)) SetWindowPos(g_wnd, NULL, x, y, w, h, SWP_NOZORDER);
+        else if (!g_present.fullscreen && SystemParametersInfoA(SPI_GETWORKAREA, 0, &wa, 0)) {
+            h = (wa.bottom - wa.top) * 85 / 100;
+            present_resize(h * g_w / g_h, h);
+        }
+    }
     record_frame();
 }
 
@@ -688,6 +702,14 @@ static int host_main(int argc, char** argv) {
         GetFullPathNameA("work/ALIFE.INI", MAX_PATH, g_ini, NULL);
         CreateDirectoryA("work", NULL);
         CreateDirectoryA(save, NULL);
+        /* The scenarios are looked for beside the saves: the CD's four, copied once. */
+        for (int i = 1; i <= 4; i++) {
+            char from[MAX_PATH], to[MAX_PATH];
+            _snprintf(from, sizeof from - 1, "%s\\ASCEN%03d.ASC", g_game_dir, i);
+            _snprintf(to, sizeof to - 1, "%s\\ascen%03d.asc", save, i);
+            from[MAX_PATH - 1] = to[MAX_PATH - 1] = 0;
+            CopyFileA(from, to, TRUE);
+        }
         FILE* f = fopen(g_ini, "w");   /* every run: the resolution is the host's setting */
         if (f) {
             fprintf(f, "Resolution     = %dx%d\nResource file  = ALIFE.000\nCD Path        = ALIFE.000\n"

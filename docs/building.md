@@ -57,12 +57,16 @@ twice, picks the green zone and drags a zone onto Heaven.
 | `--headless` | a private desktop that is never shown (works over RDP); muted unless `PCRECOMP_MUTE=0` |
 | `--mute` | mute the audio session (`PCRECOMP_MUTE=1`; Windows remembers it per program, `PCRECOMP_MUTE=0` restores it) |
 | `--shot S FILE.bmp` | the screen at S seconds (up to 16) |
-| `--record FILE.mp4` | every blit to the window, to ffmpeg |
-| `--click X,Y@S` | a left click at window coordinates X,Y at S seconds |
+| `--record FILE.mp4` | every frame shown, to ffmpeg |
+| `--click X,Y@S` | a left click at the game's pixel X,Y at S seconds |
 | `--click X,Y,X2,Y2@S` | a left-button drag from X,Y to X2,Y2 |
 | `--key VK@S` | a key (virtual-key code) at S seconds |
 | `--watchdog S` | stop after S seconds and say where the game was |
 | `--game DIR` | the game folder (default `game`) |
+| `--move X,Y@S` | move the mouse to X,Y at S seconds |
+| `--classic` | the original window: the game draws it with GDI at the desktop's depth, no presenter |
+| `--res WxH` | the game's resolution for this run, 640x480 up; `[display] resolution = WxH` in `afterlife.ini` keeps one |
+| `--scale sharp\|smooth\|crt\|nearest\|integer`, `--fullscreen`, `--windowed`, `--vsync 0\|1`, `--gdi`, `--no-pad` | the presenter's settings for this run (pcrecomp `docs/PRESENT.md`) |
 | `--native-trace`, `--callbacks` | one line per call into Windows, or back from it |
 
 ## Build options

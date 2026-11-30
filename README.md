@@ -39,8 +39,9 @@ to `setup.log`. Building by hand and the command line are in
 
 ## Status
 
-**v0.1.0-dev, early.** In game: a new planet opens and the zoning tools place
-zones, driven headless by mouse. Not yet played for a year.
+**v0.2.0-dev.** In game: a new planet opens, zones and roads go down, the
+scenarios load; played by live mouse and keys through the shared presenter.
+Not yet played for a year.
 
 | Stage | State |
 |---|---|
@@ -49,13 +50,51 @@ zones, driven headless by mouse. Not yet played for a year.
 | Host (`build\afterlife.exe`, 32-bit, `native32`) | 121 imports bound (only Windows' own DLLs), 0 unresolved |
 | Intro movie, main menu, difficulty menu | work |
 | A new planet (Start a New Game, Easy) | **works**: the map of Heaven and Hell, the side panel, the menus; zoom works |
-| Zoning | **works**: pick a zone color, drag on a plane, the money goes down and the tiles change |
-| Colors | the game wants a 256-color desktop; on today's 32-bit desktops new zones show as a gray dither instead of their sin's color ([bringup](docs/bringup.md)) |
+| Zoning, roads | **work**: a zone shows its sin's color once a road touches it; until then the game draws it as a gray dither, by design ([bringup](docs/bringup.md)) |
+| Scenarios | load (the CD's four `ASCEN00x.ASC`, copied into `work\save` on the first run) |
+| Display | a 256-color palette device (pcrecomp `native32_palette_device`), drawn through the shared presenter; `--classic` for the original window |
+| Resolution | the game's own: 640x480 to anything the window holds (1024x768, 1920x1080 checked) |
 | Sound | waveOut, the real one; `--headless` runs are muted |
-| Headless (`--headless --shot/--record`) | works: frames from a shadow copy of what the game blits to its window |
+| Headless (`--headless --shot/--record`) | works: frames from the host's 8-bit screen (`--classic`: a shadow of the window's blits) |
+| Live input | checked with the OS's own mouse and keys on a test VM: menus, zoning, roads, F11, F12, a resized window |
 | Setup.cmd | tested from a fresh clone (2026-11-12): toolkit check, catalog, lift, build and shortcut, then the dry run binds with 0 unresolved |
 | Linux, macOS | not yet (`setup.sh` says so) |
 | Conformance harness | none yet; the dry run and a scripted zoning run ([docs/testing.md](docs/testing.md)) |
+
+## What the remaster adds
+
+Everything here is on by default; `--classic` gives the original window.
+
+- **The window is yours.** The shared presenter (pcrecomp `runtime/present`)
+  draws the game: resize the window and the picture scales (sharp-bilinear,
+  smooth, CRT, nearest or integer, **F12**), **F11** or **Alt+Enter** for
+  borderless fullscreen, **F10** (or a right-click on the bars) for the
+  settings, all kept in `afterlife.ini` beside the program.
+- **A real 256-color display.** The game was made for one. It now gets one:
+  its palette questions are answered as Windows 95 at 256 colors would, it
+  draws into an 8-bit screen, and the colors are put on at present time. The
+  "designed for 256 colors" warning is gone, and the game's palette cycling
+  (Heaven's rivers, Hell's lava) moves on screen without a redraw, as it did on
+  the hardware; on a 32-bit desktop it only showed where something was
+  redrawn.
+- **More of the planet.** The game's own resolutions, which the Windows build
+  limited to your desktop: `--res 1024x768`, `--res 1920x1080`, or
+  `[display] resolution = 1920x1080` in `afterlife.ini`. The map view grows
+  with it; at 1920x1080 both planes fit on screen at once.
+- **The game's own pace** at any window size or refresh rate: it keeps its own
+  clock (`timeGetTime`), and the picture is shown when something changed.
+
+| | |
+|---|---|
+| ![1920x1080: the whole of Heaven and Hell](docs/screenshots/res-1920x1080.png) | ![A resized window, scaled sharp](docs/screenshots/window-scaled.png) |
+| ![1024x768](docs/screenshots/res-1024x768.png) | ![A scenario: Dante's Divine Sitcom](docs/screenshots/scenario.png) |
+
+Zones and roads: a zone without a road (left) is the game's gray dither; with
+a road beside it (right) it takes its sin's color.
+
+| | |
+|---|---|
+| ![A zone without a road](docs/screenshots/zone-without-road.png) | ![The same zone with a road](docs/screenshots/zone-with-road.png) |
 
 ## Screenshots
 
